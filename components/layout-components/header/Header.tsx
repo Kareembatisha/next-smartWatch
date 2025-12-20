@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [showHeader, setShowHeader] = useState(false); // start hidden
   const [lastScrollY, setLastScrollY] = useState(0);
 
-  // Show header after 0.5s on initial load
+  // Show header after 1.5s on initial load
   useEffect(() => {
     const timer = setTimeout(() => {
       setShowHeader(true);
@@ -40,9 +41,9 @@ export default function Header() {
   return (
     <header
       className={`fixed top-4 left-1/2 -translate-x-1/2
-      w-11/12 sm:w-2/3 md:w-3/5 lg:w-3/5 xl:w-2/5
-      backdrop-blur-md rounded-full shadow-lg px-6 py-3
-      flex justify-center items-center z-50
+      w-11/12 sm:w-2/3 md:w-3/5 lg:w-3/5 xl:w-3/5
+       rounded-full shadow-lg px-6 py-3
+      flex items-center justify-between z-50
       transition-all duration-500 ease-out
       ${
         showHeader
@@ -51,8 +52,24 @@ export default function Header() {
       }
       md:bg-white`}
     >
-      {/* Desktop nav */}
-      <nav className="hidden md:flex items-center gap-10 font-medium text-gray-800">
+      {/* Logo on the left */}
+      <div className="flex items-center">
+        <div className="relative w-10 h-10 mr-3">
+          {/* Replace with your actual logo component or img tag */}
+          <a href="#main">
+            <Image
+              src="/new-logo.png"
+              alt="Logo"
+              fill
+              className="object-contain rounded-full "
+              priority
+            />
+          </a>
+        </div>
+      </div>
+
+      {/* Desktop nav - centered with contact on right */}
+      <nav className="hidden md:flex items-center gap-8 font-medium text-gray-800">
         <a href="#main" className="hover:text-blue-500 transition">
           Main
         </a>
@@ -65,18 +82,21 @@ export default function Header() {
         <a href="#lifestyle" className="hover:text-blue-500 transition">
           Life Style
         </a>
+      </nav>
+
+      {/* Contact button on the right */}
+      <div className="hidden md:flex">
         <a
           href="#contact"
-          className="bg-blue-500 text-white px-4 py-2 rounded-full hover:bg-blue-600 transition"
+          className="bg-blue-500 text-white px-4 py-2 rounded-full hover:bg-blue-600 transition font-medium"
         >
           Contact
         </a>
-      </nav>
+      </div>
 
-      {/* Mobile toggle */}
+      {/* Mobile toggle - now on the right side */}
       <button
-        className="md:hidden absolute left-3 top-1/2 -translate-y-1/2
-        w-10 h-10 bg-white/90 backdrop-blur-md rounded-full
+        className="md:hidden w-10 h-10 bg-white/90  rounded-full
         flex items-center justify-center shadow-lg
         transition-transform hover:scale-110"
         onClick={() => setIsOpen(!isOpen)}

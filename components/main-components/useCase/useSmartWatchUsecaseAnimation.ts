@@ -23,7 +23,7 @@ export function useSmartWatchUsecaseAnimation(
       // Only run GSAP animations on client side
       if (!containerRef.current) return;
 
-      // Header animations
+      // Header animations - use once: true to prevent re-animation
       if (headerRef.current) {
         gsap.from(headerRef.current.children, {
           y: 50,
@@ -34,12 +34,12 @@ export function useSmartWatchUsecaseAnimation(
           scrollTrigger: {
             trigger: headerRef.current,
             start: "top 80%",
-            toggleActions: "play none none reverse",
+            once: true, // Add this to prevent re-animation
           },
         });
       }
 
-      // CTA animations
+      // CTA animations - use once: true
       if (ctaRef.current) {
         gsap.from(ctaRef.current.querySelectorAll(".cta-element"), {
           y: 30,
@@ -50,7 +50,7 @@ export function useSmartWatchUsecaseAnimation(
           scrollTrigger: {
             trigger: ctaRef.current,
             start: "top 70%",
-            toggleActions: "play none none reverse",
+            once: true, // Add this to prevent re-animation
           },
         });
       }
@@ -84,11 +84,12 @@ export function useSmartWatchUsecaseAnimation(
           });
         }
 
-        // Create main section trigger
+        // Create main section trigger - use once: true
         ScrollTrigger.create({
           trigger: section,
           start: "top 75%",
           end: "bottom 30%",
+          once: true, // This prevents re-triggering when scrolling back up
           onEnter: () => {
             const tl = gsap.timeline();
 
@@ -101,7 +102,7 @@ export function useSmartWatchUsecaseAnimation(
                   x: 0,
                   opacity: 1,
                   scale: 1,
-                  duration: .5,
+                  duration: 0.5,
                   ease: "power3.out",
                 }
               ).fromTo(
@@ -111,7 +112,7 @@ export function useSmartWatchUsecaseAnimation(
                   x: 0,
                   opacity: 1,
                   scale: 1,
-                  duration: .5,
+                  duration: 0.5,
                   ease: "power3.out",
                 },
                 "-=0.8"
@@ -256,25 +257,7 @@ export function useSmartWatchUsecaseAnimation(
               });
             }
           },
-          onLeave: () => {
-            // Parallax scroll-out effect
-            gsap.to([image, text], {
-              y: -50,
-              opacity: 0.7,
-              duration: 0.5,
-              ease: "power1.out",
-            });
-          },
-          onEnterBack: () => {
-            // Re-animate on scroll back
-            gsap.to([image, text], {
-              y: 0,
-              opacity: 1,
-              duration: 0.8,
-              ease: "power2.out",
-            });
-          },
-          once: false,
+          // Remove onLeave and onEnterBack callbacks to prevent re-animation
         });
 
         // Add continuous floating animation to decorative elements

@@ -14,9 +14,27 @@ interface HeroAnimationRefs {
 
 export function useHeroAnimation(refs: HeroAnimationRefs) {
   const particlesRef = useRef<HTMLDivElement[]>([]);
+  const hasAnimatedRef = useRef(false);
+  const animationCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    // Lazy load GSAP only when needed
+    // Don't run if already animated
+    if (hasAnimatedRef.current) return;
+
+    // Hide elements immediately before animations start
+    const hideElements = () => {
+      const { imageRef, titleRef, descRef, statsRef, overlayRef } = refs;
+
+      if (imageRef.current) imageRef.current.style.opacity = "0";
+      if (titleRef.current) titleRef.current.style.opacity = "0";
+      if (descRef.current) descRef.current.style.opacity = "0";
+      if (statsRef.current) statsRef.current.style.opacity = "0";
+      if (overlayRef.current) overlayRef.current.style.opacity = "0";
+    };
+
+    // Run immediately on component mount
+    hideElements();
+
     let gsap: any;
     let ScrollTrigger: any;
     let ctx: any;
@@ -41,8 +59,9 @@ export function useHeroAnimation(refs: HeroAnimationRefs) {
           overlayRef,
         } = refs;
 
-        // Use will-change CSS property for better performance
+        // Reset opacity to ensure GSAP controls it
         if (imageRef.current) {
+          imageRef.current.style.opacity = "1";
           imageRef.current.style.willChange = "transform, opacity";
         }
 
@@ -94,6 +113,7 @@ export function useHeroAnimation(refs: HeroAnimationRefs) {
 
         // Title animation - optimized with requestAnimationFrame
         if (titleRef.current) {
+          titleRef.current.style.opacity = "1";
           const titleText = titleRef.current.textContent || "";
           titleRef.current.innerHTML = titleText
             .split("")
@@ -142,6 +162,7 @@ export function useHeroAnimation(refs: HeroAnimationRefs) {
 
         // Description animation
         if (descRef.current) {
+          descRef.current.style.opacity = "1";
           const descWords = descRef.current.textContent?.split(" ") || [];
           descRef.current.innerHTML = descWords
             .map(
@@ -170,6 +191,7 @@ export function useHeroAnimation(refs: HeroAnimationRefs) {
 
         // Stats animation
         if (statsRef.current) {
+          statsRef.current.style.opacity = "1";
           const statItems = statsRef.current.querySelectorAll(
             '[class*="statItem"]'
           );
@@ -245,7 +267,7 @@ export function useHeroAnimation(refs: HeroAnimationRefs) {
         }
 
         // Optimized scroll trigger with reduced scrub
-        ScrollTrigger.create({
+        const scrollTrigger = ScrollTrigger.create({
           trigger: heroRef.current,
           start: "top top",
           end: "bottom top",
@@ -291,23 +313,41 @@ export function useHeroAnimation(refs: HeroAnimationRefs) {
           passive: true,
         });
 
-        return () => {
+        // Store cleanup function
+        animationCleanupRef.current = () => {
           window.removeEventListener("mousemove", handleMouseMove);
           cancelAnimationFrame(rafId);
           particles.forEach((particle) => particle.remove());
+          if (scrollTrigger) scrollTrigger.kill();
         };
+
+        hasAnimatedRef.current = true;
       });
     };
 
     // Use requestIdleCallback for non-critical animations
-    if ("requestIdleCallback" in window) {
-      requestIdleCallback(() => initAnimations());
-    } else {
-      setTimeout(initAnimations, 100);
-    }
+    const startAnimation = () => {
+      if ("requestIdleCallback" in window) {
+        requestIdleCallback(() => initAnimations(), { timeout: 2000 });
+      } else {
+        setTimeout(initAnimations, 100);
+      }
+    };
+
+    // Small delay to ensure DOM is ready
+    const timeoutId = setTimeout(startAnimation, 50);
 
     return () => {
-      if (ctx) ctx.revert();
+      clearTimeout(timeoutId);
+
+      // Run cleanup
+      if (animationCleanupRef.current) {
+        animationCleanupRef.current();
+      }
+
+      if (ctx) {
+        ctx.revert();
+      }
     };
   }, [refs]);
 }

@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import Hero from "@/components/main-components/hero/Hero";
 import Problem from "@/components/main-components/problem/Problem";
 import Usecase from "@/components/main-components/useCase/SmartWatchUsecase";
+import Contact from "@/components/main-components/contact/contact";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -53,9 +54,7 @@ export default function Page() {
       <Hero />
       <Problem />
       <Usecase />
-      {/* Future components */}
-      {/* <Features /> */}
-      {/* <Specs /> */}
+      <Contact />
     </main>
   );
 }

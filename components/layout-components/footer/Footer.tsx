@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -8,10 +12,18 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand Section */}
           <div className="space-y-4">
-            <div className="flex items-center">
-              <div className="text-2xl font-bold tracking-tight">
-                Your<span className="text-blue-500">Brand</span>
+            <div className="flex items-center space-x-3">
+              {/* Logo */}
+              <div className="relative w-11 h-10">
+                <Image
+                  src="/new-logo.png"
+                  alt="Logo"
+                  fill
+                  className="object-contain rounded-full"
+                  sizes="40px"
+                />
               </div>
+             
             </div>
             <p className="text-gray-400 text-sm leading-relaxed">
               Building amazing experiences for our users. Join our community and
