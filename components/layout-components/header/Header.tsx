@@ -73,14 +73,11 @@ export default function Header() {
         <a href="#main" className="hover:text-blue-500 transition">
           Main
         </a>
-        <a href="#problem" className="hover:text-blue-500 transition">
-          Problem
+        <a href="#solutions" className="hover:text-blue-500 transition">
+          Solutions
         </a>
         <a href="#features" className="hover:text-blue-500 transition">
           Features
-        </a>
-        <a href="#lifestyle" className="hover:text-blue-500 transition">
-          Life Style
         </a>
       </nav>
 

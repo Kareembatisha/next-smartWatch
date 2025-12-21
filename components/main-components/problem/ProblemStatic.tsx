@@ -55,7 +55,7 @@ export default function ProblemStatic({
 
   return (
     <section
-      id="features"
+      id="solutions"
       ref={refs.sectionRef}
       className={styles.featuresSection}
     >
